@@ -1,1 +1,116 @@
+CV JSON FIELDS
+/FIRST NAME
+/LAST NAME
+/Title
+/Address
+/Phone
+/Email
+/Linkedin URL
+/GITHUB URL
+/WEBSITE URL
+/Profile
+/Skills[]
+    /key:value (exemple  : {'front_end' : 'React.js, Next.js, TypeScript, JavaScript (ES6+), HTML5 sémanKque, CSS3, SASS, Tailwind, 'back_end' : 'Node.js, Express.js, Strapi (CMS headless), routes API Next.js, REST APIs, Symfony / Doctrine (PHP), ...})
+/Experiences[]
+    /Title
+    /Company
+    /date_start
+    /date_end
+    /short_description
+    /items_details
+        /item[]
+/Education[]
+    /Title
+    /School
+    /date_start
+    /date_end
+/Languages[]
+    /language:level (exemple : {"francais" : "bilingue", ...})
+
+ENUM laguages : //native | fluent | intermediate | basic
+
+{
+    "version_id" : "uuid",
+    "language" : "fr", 
+    "profile": ".........",
+    "identity": { 
+        "first_name": "John", 
+        "last_name": "Doe",
+        "title" : "Développeur",
+        "email" : "john.doe@gmail.com",
+        "phone" : "+33615263849", 
+        "city" : "Paris", 
+        "country" : "France" 
+    },
+    "links": { 
+        "linkedin_url" : "xxxxxx",
+        "github_url" : "xxxxxx",
+        "website_url" : "xxxxxx" 
+    },
+    "skills": [
+        {
+            "id": "uuid",
+            "category": "Frontend",
+            "items": ["React", "Next.js", "TypeScript", "HTML5", "CSS3", "Tailwind"]
+        },
+        {
+            "id": "uuid",
+            "category": "Backend",
+            "items": ["Node.js", "Express.js", "Strapi", "REST APIs", "Symfony"]
+        }
+    ],
+    "languages": [ 
+        { "id": "uuid", "name": "Français", "level": "native" },
+        { "id": "uuid", "name": "Anglais", "level": "fluent" }
+    ],
+    "experiences": [
+        {
+            "id": "uuid",
+            "title": "Développeur Fullstack",
+            "company": "AB Tasty",
+            "company_url": "https://...",
+            "location": "Paris, France",
+            "work_mode": "hybrid",
+            "contract_type": "CDI",
+            "date_start": "2023-01",
+            "date_end": null,
+            "short_description": "...",
+            "tech_stack": ["React", "Node.js", "Postgres"],
+            "bullet_points": ["...", "..."]
+        }
+    ],
+    "projects": [
+        {
+            "id": "uuid",
+            "title": "Yes We Cook",
+            "subtitle": "Application de gestion de recettes communautaire",
+            "tech_stack": ["Next.js", "TypeScript", "Postgres", "Prisma", "Better Auth"],
+            "url": "https://...",
+            "github_url": "https://...",
+            "date_start": "2024-09",
+            "date_end": null,
+            "description": "...",
+            "bullet_points": ["...", "..."]
+        }
+    ],
+    "education": [
+        {
+            "id": "uuid",
+            "degree": "Master en Informatique",
+            "field_of_study": "Génie logiciel",
+            "school": "Université de ...",
+            "location": "Paris, France",
+            "date_start": "2018-09",
+            "date_end": "2020-06",
+            "description": "..."
+        }
+    ]
+}
+
+
+
+
+
+
+
 
