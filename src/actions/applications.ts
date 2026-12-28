@@ -60,6 +60,8 @@ export async function createApplication(formData: FormData) {
   };
   const data = ApplicationSchema.parse(raw);
 
+  await prisma.company.findUniqueOrThrow({ where: { id: data.companyId, userId: user.id } });
+
   const application = await prisma.application.create({
     data: {
       jobTitle: data.jobTitle,
@@ -93,6 +95,8 @@ export async function updateApplication(id: string, formData: FormData) {
     notes: formData.get("notes") as string,
   };
   const data = ApplicationSchema.parse(raw);
+
+  await prisma.company.findUniqueOrThrow({ where: { id: data.companyId, userId: user.id } });
 
   const application = await prisma.application.update({
     where: { id, userId: user.id },
