@@ -1,0 +1,133 @@
+SPEC — FEATURE ANALYSE IA DE CANDIDATURE (JOBIFY)
+===================================================
+Date : 2026-07-15
+Statut : parcours utilisateur validé, à affiner côté modèle de données / écrans
+
+-------------------------------------------------
+1. CONTEXTE
+-------------------------------------------------
+JOBIFY est une application web (Next.js, PostgreSQL, Prisma, BetterAuth) permettant de
+gérer une recherche d'emploi : liste des candidatures avec statuts (wishlist, candidature
+envoyée, entretien, refus, etc.) et des entreprises liées.
+
+Cette spec couvre l'ajout d'une nouvelle feature :
+  a) Création d'un CV via un formulaire structuré (CV "maître")
+  b) Connexion à une IA (Claude ou autre) pour :
+     b.1 - Lire l'offre d'emploi via l'URL fournie (fallback : coller le texte si la
+           lecture échoue)
+     b.2 - Examiner l'offre en relation avec le CV maître
+     b.3 - Donner un avis sur la pertinence du CV par rapport à l'offre
+     b.4 - Proposer un CV adapté à l'offre
+
+-------------------------------------------------
+2. PRINCIPES CLÉS
+-------------------------------------------------
+- Le CV maître est unique par utilisateur, stocké sous forme de champs structurés
+  (et non en texte libre), pour permettre une comparaison et un remplacement champ
+  par champ par l'IA.
+- Le CV maître n'est jamais écrasé par les suggestions de l'IA. Chaque candidature a
+  son propre JSON de résultat, indépendant.
+- L'entrée vers cette feature est visible sur la page de CHAQUE candidature, quel que
+  soit son statut.
+- La récupération du contenu d'une offre via URL est une opération non-IA (simple fetch
+  serveur). L'IA n'intervient qu'après, sur le contenu récupéré (ou collé).
+
+-------------------------------------------------
+3. PARCOURS UTILISATEUR
+-------------------------------------------------
+
+3.1 Prérequis global (hors candidature)
+----------------------------------------
+Formulaire de création du CV maître, accessible une fois pour tout le compte
+(champs structurés : informations personnelles, expériences, formations, compétences,
+etc.). Réutilisé pour toutes les candidatures.
+
+3.2 Sur chaque page candidature — nouveau bloc "Analyse IA"
+-------------------------------------------------------------
+
+ÉTAT 0 — Pas de CV maître créé
+  - Le bloc affiche un CTA "Créez votre CV".
+  - Redirige vers le formulaire global de création du CV maître.
+
+ÉTAT 1 — CV maître créé, offre pas encore analysée pour cette candidature
+  - CTA : "Analyser cette offre avec mon CV".
+  - Au clic, séquence en 3 étapes :
+
+    1. Récupération du contenu de l'offre (NON-IA)
+       - Fetch serveur de l'URL de l'offre associée à la candidature.
+       - Succès -> le contenu brut récupéré est transmis à l'étape 2.
+       - Échec (page bloquée, contenu généré en JS, 404, paywall...) -> l'interface
+         demande à l'utilisateur de coller manuellement le texte de l'offre.
+
+    2. Appel IA unique (extraction + analyse fusionnées)
+       - Entrées : CV maître (structuré) + contenu de l'offre (brut ou collé).
+       - Sorties en un seul aller-retour :
+         a. Extraction structurée de l'offre (intitulé, entreprise, description...)
+         b. Avis de pertinence du CV par rapport à l'offre
+         c. Proposition de CV adapté, champ par champ
+
+    3. Affichage du résultat
+       - Le formulaire du CV maître est affiché en lecture, mais chaque champ
+         suggéré par l'IA est remplacé par sa version adaptée.
+       - Chaque champ modifié porte un lien discret "voir l'original" permettant de
+         consulter la valeur d'origine du CV maître sans surcharger l'écran.
+       - L'avis de pertinence est affiché à côté (texte / synthèse).
+
+ÉTAT 2 — Offre déjà analysée pour cette candidature
+  - Le bloc affiche directement la version courante (dernier avis + CV adapté validé
+    ou en attente de validation).
+  - Actions disponibles :
+      - "Relancer l'analyse" : régénère une nouvelle proposition (utile si le CV
+        maître ou l'offre a changé depuis).
+      - "Valider cette version" : fige la proposition affichée comme version
+        courante.
+      - "Annuler / revenir à la version précédente" : disponible tant que la
+        nouvelle proposition n'a pas été validée (voir mécanisme de versionnage
+        ci-dessous).
+
+-------------------------------------------------
+4. VERSIONNAGE DES CV ADAPTÉS (UNDO À UN NIVEAU)
+-------------------------------------------------
+Pas d'historique complet : uniquement une version courante + une version de secours
+(backup), pour permettre un seul niveau d'annulation.
+
+Exemple :
+  - Version A = version courante affichée.
+  - L'utilisateur clique "Relancer" -> Version B est proposée, Version A est
+    conservée en backup.
+    - Si l'utilisateur clique "Valider" -> Version B devient la version courante,
+      Version A est supprimée.
+    - Si l'utilisateur clique "Relancer" à nouveau (sans valider B) -> Version C est
+      proposée, Version B devient le nouveau backup, Version A est définitivement
+      perdue.
+  - Si l'utilisateur clique "Annuler" alors qu'une version B (ou C, etc.) est
+    affichée sans avoir été validée -> retour à la version backup, la proposition
+    non validée est supprimée.
+
+-------------------------------------------------
+5. DONNÉES & EXPORT
+-------------------------------------------------
+- CV maître : entité structurée unique par utilisateur (source de vérité, jamais
+  modifiée par l'IA).
+- CV adapté par candidature : un JSON par candidature, distinct du CV maître,
+  contenant la version courante (et éventuellement la version backup en cours de
+  validation).
+- Le JSON de la candidature peut être édité manuellement par l'utilisateur à tout
+  moment (y compris après une relance d'analyse).
+- Export PDF téléchargeable à la demande, généré à partir du JSON courant de la
+  candidature.
+
+-------------------------------------------------
+6. NOTES TECHNIQUES / OUVERTES
+-------------------------------------------------
+- La lecture d'URL (b.1) doit rester une opération non-IA côté fetch ; seule
+  l'extraction/l'interprétation du contenu récupéré passe par l'IA, fusionnée avec
+  l'étape de comparaison (b.2-b.4) pour limiter les appels IA à un seul
+  aller-retour par analyse.
+- Points restant à définir dans une itération ultérieure :
+  - Modèle de données précis (schéma Prisma du CV maître et du JSON de
+    candidature).
+  - Choix technique du fetch (simple requête HTTP vs navigateur headless pour les
+    pages en JS).
+  - Template de mise en page du PDF exporté.
+  - Gestion des quotas / coûts d'appels IA.

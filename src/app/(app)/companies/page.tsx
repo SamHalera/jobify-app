@@ -71,7 +71,7 @@ export default function CompaniesPage() {
             <form action={handleCreate} className="space-y-4 mt-2">
               <div className="space-y-2">
                 <Label htmlFor="name">Nom *</Label>
-                <Input id="name" name="name" required placeholder="ex. Anthropic" />
+                <Input id="name" name="name" required placeholder="ex. Dev Lab" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="website">Site web</Label>

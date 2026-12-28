@@ -39,8 +39,8 @@ export function CompanySelectWithCreate({ initialCompanies, defaultValue }: Prop
   const [selected, setSelected] = useState<Option | null>(
     defaultValue
       ? (initialCompanies.find((c) => c.id === defaultValue)
-          ? { value: defaultValue, label: initialCompanies.find((c) => c.id === defaultValue)!.name }
-          : null)
+        ? { value: defaultValue, label: initialCompanies.find((c) => c.id === defaultValue)!.name }
+        : null)
       : null
   );
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -107,7 +107,7 @@ export function CompanySelectWithCreate({ initialCompanies, defaultValue }: Prop
                 name="name"
                 required
                 autoFocus
-                placeholder="ex. Anthropic"
+                placeholder="ex. Dev Lab"
               />
             </div>
             <div className="space-y-2">

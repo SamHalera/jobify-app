@@ -57,6 +57,26 @@ ENUM laguages : //native | fluent | intermediate | basic
             "id": "uuid",
             "category": "Backend",
             "items": ["Node.js", "Express.js", "Strapi", "REST APIs", "Symfony"]
+        },
+        {
+            "id": "uuid",
+            "category": "Bases de données",
+            "items" : ["MongoDB / Mongoose", "PostgreSQL","Prisma"]
+        },
+        {
+            "id": "uuid",
+            "category" :"Outils & collaboration",
+            "items" : ["Git / GitHub" "Agile (sprints, daily, estimations)", "Linux", "Figma", "Jira"]
+        },
+        {
+            "id" : "uuid",
+            "category" : "Pratiques",
+            "items" : ["Algorithmie et résolution de problèmes", "debugage", "documentation technique", "lecture de doc en anglais"]
+        },
+        {
+            "id" : "uuid",
+            "category" : "Soft skills",
+            "items" : ["Autonomie", "rigueur", "pédagogie", "curiosité", "esprit d'équipe", "partage de savoirs"]
         }
     ],
     "languages": [ 
@@ -107,6 +127,21 @@ ENUM laguages : //native | fluent | intermediate | basic
     ]
 }
 
+
+Page applications/id 
+
+CTA section "ADAPTER MON CV"
+
+UI MY CV
+Formulaire avec tous les champs du CV éditables manuellements
+Button "VALIDER"
+
+Button adapte mon CV à l'OFFRE
+    Appelle à Claude pour lire l'offre via l'URL
+    Si la lecture n'est pas possible car site REACT avec div empty ou protection de scrapping
+    Possibilité de coller l'offre
+
+    Claude parse le texte et travaille
 
 
 
