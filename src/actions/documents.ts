@@ -71,6 +71,7 @@ export async function deleteDocument(id: string) {
 export async function attachDocumentToApplication(applicationId: string, documentId: string) {
   const user = await requireAuth();
   await prisma.application.findUniqueOrThrow({ where: { id: applicationId, userId: user.id } });
+  await prisma.document.findUniqueOrThrow({ where: { id: documentId, userId: user.id } });
   await prisma.applicationDocument.create({ data: { applicationId, documentId } });
   revalidatePath(`/applications/${applicationId}`);
 }

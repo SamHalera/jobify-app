@@ -67,7 +67,7 @@ export function ApplicationForm({ companies, application }: Props) {
 
         <div className="space-y-2">
           <Label htmlFor="status">Statut</Label>
-          <Select name="status" defaultValue={application?.status ?? "WISHLIST"}>
+          <Select name="status" items={STATUS_LABELS} defaultValue={application?.status ?? "WISHLIST"}>
             <SelectTrigger id="status">
               <SelectValue />
             </SelectTrigger>

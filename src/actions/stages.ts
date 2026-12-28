@@ -73,7 +73,7 @@ export async function updateStage(id: string, applicationId: string, formData: F
   const data = StageSchema.parse(raw);
 
   const stage = await prisma.recruitmentStage.update({
-    where: { id },
+    where: { id, applicationId },
     data: {
       type: data.type,
       title: data.title,
@@ -91,7 +91,7 @@ export async function updateStage(id: string, applicationId: string, formData: F
 export async function deleteStage(id: string, applicationId: string) {
   const user = await requireAuth();
   await verifyApplicationOwnership(applicationId, user.id);
-  await prisma.recruitmentStage.delete({ where: { id } });
+  await prisma.recruitmentStage.delete({ where: { id, applicationId } });
   revalidatePath(`/applications/${applicationId}`);
 }
 
@@ -100,7 +100,7 @@ export async function reorderStages(applicationId: string, orderedIds: string[])
   await verifyApplicationOwnership(applicationId, user.id);
   await prisma.$transaction(
     orderedIds.map((id, order) =>
-      prisma.recruitmentStage.update({ where: { id }, data: { order } })
+      prisma.recruitmentStage.update({ where: { id, applicationId }, data: { order } })
     )
   );
   revalidatePath(`/applications/${applicationId}`);
